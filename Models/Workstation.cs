@@ -27,6 +27,6 @@ namespace FactoryDashboard.Models
     {
         Active = 1,
         Maintenance = 2,
-        Offlie = 3
+        Offline = 3
     }
 }
