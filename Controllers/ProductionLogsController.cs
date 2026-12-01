@@ -1,0 +1,128 @@
+﻿using FactoryDashboard.Data;
+using FactoryDashboard.Models;
+using FactoryDashboard.ViewModels;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
+
+namespace FactoryDashboard.Controllers;
+
+public class ProductionLogsController : Controller
+{
+    private readonly AppDbContext _context;
+
+    public ProductionLogsController(AppDbContext context)
+    {
+        _context = context;
+    }
+
+    // GET: /ProductionLogs?workstationId=1&fromDate=...&toDate=...
+    public async Task<IActionResult> Index(int? workstationId, DateTime? fromDate, DateTime? toDate)
+    {
+        var query = _context.ProductionLogs
+            .Include(p => p.Workstation)
+            .AsQueryable();
+
+        if (workstationId.HasValue)
+            query = query.Where(p => p.WorkstationId == workstationId.Value);
+
+        if (fromDate.HasValue)
+            query = query.Where(p => p.LogDate >= fromDate.Value);
+
+        if (toDate.HasValue)
+            query = query.Where(p => p.LogDate <= toDate.Value);
+
+        var logs = await query
+            .OrderByDescending(p => p.LogDate)
+            .ThenBy(p => p.Shift)
+            .ToListAsync();
+
+        var vm = new ProductionLogListViewModel
+        {
+            Logs = logs,
+            Workstations = await _context.Workstations.OrderBy(w => w.Name).ToListAsync(),
+            FilterWorkstationId = workstationId,
+            FilterFromDate = fromDate,
+            FilterToDate = toDate,
+            TotalProduced = logs.Sum(l => l.ProducedUnits),
+            TotalDefective = logs.Sum(l => l.DefectiveUnits)
+        };
+
+        return View(vm);
+    }
+
+    // GET: /ProductionLogs/Create
+    public async Task<IActionResult> Create()
+    {
+        var vm = new ProductionLogCreateViewModel
+        {
+            Workstations = await _context.Workstations
+                .Where(w => w.Status == WorkstationStatus.Active)
+                .OrderBy(w => w.Name)
+                .Select(w => new SelectListItem { Value = w.Id.ToString(), Text = $"{w.Name} ({w.Code})" })
+                .ToListAsync()
+        };
+        return View(vm);
+    }
+
+    // POST: /ProductionLogs/Create
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create(ProductionLogCreateViewModel vm)
+    {
+        if (ModelState.IsValid)
+        {
+            var log = new ProductionLog
+            {
+                WorkstationId = vm.WorkstationId,
+                LogDate = vm.LogDate,
+                Shift = vm.Shift,
+                ProducedUnits = vm.ProducedUnits,
+                DefectiveUnits = vm.DefectiveUnits,
+                Notes = vm.Notes,
+                CreatedAt = DateTime.Now
+            };
+
+            _context.ProductionLogs.Add(log);
+            await _context.SaveChangesAsync();
+            TempData["Success"] = "Production log created successfully.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        vm.Workstations = await _context.Workstations
+            .Where(w => w.Status == WorkstationStatus.Active)
+            .OrderBy(w => w.Name)
+            .Select(w => new SelectListItem { Value = w.Id.ToString(), Text = $"{w.Name} ({w.Code})" })
+            .ToListAsync();
+
+        return View(vm);
+    }
+
+    // GET: /ProductionLogs/Delete/5
+    public async Task<IActionResult> Delete(int? id)
+    {
+        if (id == null) return NotFound();
+
+        var log = await _context.ProductionLogs
+            .Include(p => p.Workstation)
+            .FirstOrDefaultAsync(p => p.Id == id);
+
+        if (log == null) return NotFound();
+        return View(log);
+    }
+
+    // POST: /ProductionLogs/Delete/5
+    [HttpPost, ActionName("Delete")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteConfirmed(int id)
+    {
+        var log = await _context.ProductionLogs.FindAsync(id);
+        if (log != null)
+        {
+            _context.ProductionLogs.Remove(log);
+            await _context.SaveChangesAsync();
+            TempData["Success"] = "Production log deleted.";
+        }
+        return RedirectToAction(nameof(Index));
+    }
+}

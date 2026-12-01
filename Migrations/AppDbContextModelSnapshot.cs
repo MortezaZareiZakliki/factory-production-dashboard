@@ -22,6 +22,88 @@ namespace FactoryDashboard.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("FactoryDashboard.Models.ProductionLog", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("DefectiveUnits")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("LogDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("ProducedUnits")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Shift")
+                        .HasColumnType("int");
+
+                    b.Property<int>("WorkstationId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("WorkstationId");
+
+                    b.ToTable("ProductionLogs");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DefectiveUnits = 3,
+                            LogDate = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Notes = "Normal shift",
+                            ProducedUnits = 120,
+                            Shift = 1,
+                            WorkstationId = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedAt = new DateTime(2026, 10, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DefectiveUnits = 5,
+                            LogDate = new DateTime(2026, 10, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Notes = "Minor issues",
+                            ProducedUnits = 115,
+                            Shift = 2,
+                            WorkstationId = 1
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CreatedAt = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DefectiveUnits = 2,
+                            LogDate = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            ProducedUnits = 80,
+                            Shift = 1,
+                            WorkstationId = 2
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CreatedAt = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DefectiveUnits = 8,
+                            LogDate = new DateTime(2026, 11, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Notes = "Maintenance affected",
+                            ProducedUnits = 55,
+                            Shift = 3,
+                            WorkstationId = 3
+                        });
+                });
+
             modelBuilder.Entity("FactoryDashboard.Models.Workstation", b =>
                 {
                     b.Property<int>("Id")
@@ -81,6 +163,17 @@ namespace FactoryDashboard.Migrations
                             Name = "Welding C",
                             Status = 2
                         });
+                });
+
+            modelBuilder.Entity("FactoryDashboard.Models.ProductionLog", b =>
+                {
+                    b.HasOne("FactoryDashboard.Models.Workstation", "Workstation")
+                        .WithMany()
+                        .HasForeignKey("WorkstationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Workstation");
                 });
 #pragma warning restore 612, 618
         }

@@ -1,0 +1,63 @@
+﻿@model FactoryDashboard.ViewModels.ProductionLogCreateViewModel
+@{
+    ViewData["Title"] = "New Production Log";
+}
+
+<h1>New Production Log</h1>
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="WorkstationId" class="form-label"></label>
+                <select asp-for="WorkstationId" asp-items="Model.Workstations" class="form-select">
+                    <option value="">-- Select Workstation --</option>
+                </select>
+                <span asp-validation-for="WorkstationId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="LogDate" class="form-label"></label>
+                <input asp-for="LogDate" class="form-control" type="date" />
+                <span asp-validation-for="LogDate" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Shift" class="form-label"></label>
+                <select asp-for="Shift" class="form-select">
+                    <option value="1">Morning</option>
+                    <option value="2">Evening</option>
+                    <option value="3">Night</option>
+                </select>
+                <span asp-validation-for="Shift" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ProducedUnits" class="form-label"></label>
+                <input asp-for="ProducedUnits" class="form-control" type="number" />
+                <span asp-validation-for="ProducedUnits" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="DefectiveUnits" class="form-label"></label>
+                <input asp-for="DefectiveUnits" class="form-control" type="number" />
+                <span asp-validation-for="DefectiveUnits" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Notes" class="form-label"></label>
+                <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Notes" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Save</button>
+            <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}
