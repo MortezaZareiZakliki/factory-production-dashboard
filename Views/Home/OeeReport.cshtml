@@ -1,0 +1,197 @@
+﻿@{
+    ViewData["Title"] = "OEE Report";
+}
+
+<h1 class="mb-4">OEE Report</h1>
+<p class="text-muted">
+    OEE = Availability × Performance × Quality
+</p>
+
+<!-- Date filter -->
+<form id="oeeFilterForm" class="row g-3 mb-4 p-3 bg-light rounded">
+    <div class="col-md-4">
+        <label class="form-label">From Date</label>
+        <input type="date" id="fromDate" class="form-control" />
+    </div>
+    <div class="col-md-4">
+        <label class="form-label">To Date</label>
+        <input type="date" id="toDate" class="form-control" />
+    </div>
+    <div class="col-md-4 d-flex align-items-end">
+        <button type="submit" class="btn btn-primary w-100">Apply Filter</button>
+    </div>
+</form>
+
+<!-- Overall summary -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-bg-primary">
+            <div class="card-body">
+                <h6>Total Produced</h6>
+                <h3 id="ovTotalProduced">-</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-bg-success">
+            <div class="card-body">
+                <h6>Total Good</h6>
+                <h3 id="ovTotalGood">-</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-bg-warning">
+            <div class="card-body">
+                <h6>Total Defective</h6>
+                <h3 id="ovTotalDefective">-</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-bg-info">
+            <div class="card-body">
+                <h6>Overall Quality</h6>
+                <h3 id="ovQuality">-</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- OEE table -->
+<div class="card mb-4">
+    <div class="card-header">OEE by Workstation</div>
+    <div class="card-body">
+        <table class="table table-striped table-hover">
+            <thead>
+                <tr>
+                    <th>Workstation</th>
+                    <th>Produced</th>
+                    <th>Good</th>
+                    <th>Defective</th>
+                    <th>Availability</th>
+                    <th>Performance</th>
+                    <th>Quality</th>
+                    <th>OEE</th>
+                </tr>
+            </thead>
+            <tbody id="oeeTableBody">
+                <tr><td colspan="8" class="text-muted">Loading...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- OEE chart -->
+<div class="card">
+    <div class="card-header">OEE Comparison</div>
+    <div class="card-body">
+        <canvas id="oeeChart" height="100"></canvas>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/chart.umd.min.js"></script>
+    <script>
+        $(function () {
+            let oeeChart = null;
+
+            // Default: last 30 days
+            const today = new Date();
+            const thirtyDaysAgo = new Date();
+            thirtyDaysAgo.setDate(today.getDate() - 30);
+
+            $('#fromDate').val(thirtyDaysAgo.toISOString().split('T')[0]);
+            $('#toDate').val(today.toISOString().split('T')[0]);
+
+            function loadOeeReport() {
+                const from = $('#fromDate').val();
+                const to = $('#toDate').val();
+
+                $.ajax({
+                    url: '/Home/GetOeeReport',
+                    type: 'GET',
+                    data: { fromDate: from, toDate: to },
+                    success: function (data) {
+                        updateOverall(data.overall);
+                        updateOeeTable(data.oeeData);
+                        updateOeeChart(data.oeeData);
+                    },
+                    error: function () {
+                        alert('Failed to load OEE report');
+                    }
+                });
+            }
+
+            function updateOverall(o) {
+                $('#ovTotalProduced').text(o.totalProduced.toLocaleString());
+                $('#ovTotalGood').text(o.totalGood.toLocaleString());
+                $('#ovTotalDefective').text(o.totalDefective.toLocaleString());
+                $('#ovQuality').text(o.overallQuality.toFixed(2) + '%');
+            }
+
+            function updateOeeTable(rows) {
+                const tbody = $('#oeeTableBody').empty();
+                if (rows.length === 0) {
+                    tbody.append('<tr><td colspan="8" class="text-muted">No data for this period</td></tr>');
+                    return;
+                }
+                rows.forEach(function (r) {
+                    const oeeClass = r.oee >= 85 ? 'text-success' : (r.oee >= 60 ? 'text-warning' : 'text-danger');
+                    tbody.append(`
+                                <tr>
+                                    <td>${r.workstationName}</td>
+                                    <td>${r.produced.toLocaleString()}</td>
+                                    <td>${r.good.toLocaleString()}</td>
+                                    <td>${r.defective.toLocaleString()}</td>
+                                    <td>${r.availability}%</td>
+                                    <td>${r.performance}%</td>
+                                    <td>${r.quality}%</td>
+                                    <td class="${oeeClass} fw-bold">${r.oee}%</td>
+                                </tr>`);
+                });
+            }
+
+            function updateOeeChart(rows) {
+                const labels = rows.map(r => r.workstationName);
+                const oeeValues = rows.map(r => r.oee);
+
+                if (oeeChart) {
+                    oeeChart.data.labels = labels;
+                    oeeChart.data.datasets[0].data = oeeValues;
+                    oeeChart.update();
+                    return;
+                }
+
+                const ctx = document.getElementById('oeeChart').getContext('2d');
+                oeeChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'OEE %',
+                            data: oeeValues,
+                            backgroundColor: oeeValues.map(v =>
+                                v >= 85 ? 'rgba(75, 192, 192, 0.7)' :
+                                    v >= 60 ? 'rgba(255, 206, 86, 0.7)' :
+                                        'rgba(255, 99, 132, 0.7)')
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            y: { beginAtZero: true, max: 100 }
+                        }
+                    }
+                });
+            }
+
+            $('#oeeFilterForm').on('submit', function (e) {
+                e.preventDefault();
+                loadOeeReport();
+            });
+
+            loadOeeReport();
+        });
+    </script>
+}

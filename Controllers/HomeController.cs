@@ -95,6 +95,85 @@ namespace FactoryDashboard.Controllers
             });
         }
 
+        // ===== API: OEE Report =====
+        [HttpGet]
+        public async Task<IActionResult> GetOeeReport(DateTime? fromDate, DateTime? toDate)
+        {
+            var from = fromDate ?? DateTime.Today.AddDays(-30);
+            var to = toDate ?? DateTime.Today;
+
+            var logs = await _context.ProductionLogs
+                .Include(p => p.Workstation)
+                .Where(p => p.LogDate >= from && p.LogDate <= to)
+                .ToListAsync();
+
+            // Group by workstation
+            var oeeData = logs
+                .GroupBy(l => l.WorkstationId)
+                .Select(g =>
+                {
+                    var workstation = g.First().Workstation;
+                    var produced = g.Sum(x => x.ProducedUnits);
+                    var defective = g.Sum(x => x.DefectiveUnits);
+                    var good = produced - defective;
+
+                    // Assumptions:
+                    // - Shift = 8 hours
+                    // - Availability = 100% (we don't track downtime yet)
+                    var shiftHours = 8m;
+                    var plannedHours = g.Count() * shiftHours;
+                    var idealProduction = (workstation?.HourlyCapacity ?? 0) * plannedHours;
+
+                    var availability = 1.0m;   // assume 100%
+                    var performance = idealProduction > 0 ? (decimal)produced / idealProduction : 0m;
+                    var quality = produced > 0 ? (decimal)good / produced : 0m;
+
+                    if (performance > 1m) performance = 1m;   // cap at 100%
+
+                    var oee = availability * performance * quality;
+
+                    return new
+                    {
+                        WorkstationId = g.Key,
+                        WorkstationName = workstation?.Name ?? $"#{g.Key}",
+                        Produced = produced,
+                        Defective = defective,
+                        Good = good,
+                        Availability = Math.Round(availability * 100, 2),
+                        Performance = Math.Round(performance * 100, 2),
+                        Quality = Math.Round(quality * 100, 2),
+                        Oee = Math.Round(oee * 100, 2)
+                    };
+                })
+                .OrderByDescending(x => x.Oee)
+                .ToList();
+
+            // Overall OEE
+            var totalProduced = logs.Sum(l => l.ProducedUnits);
+            var totalDefective = logs.Sum(l => l.DefectiveUnits);
+            var totalGood = totalProduced - totalDefective;
+            var overallQuality = totalProduced > 0 ? (decimal)totalGood / totalProduced : 0m;
+
+            return Json(new
+            {
+                fromDate = from.ToString("yyyy-MM-dd"),
+                toDate = to.ToString("yyyy-MM-dd"),
+                oeeData,
+                overall = new
+                {
+                    TotalProduced = totalProduced,
+                    TotalDefective = totalDefective,
+                    TotalGood = totalGood,
+                    OverallQuality = Math.Round(overallQuality * 100, 2)
+                }
+            });
+        }
+
+        public IActionResult OeeReport()
+        {
+            return View();
+        }
+
         public IActionResult Privacy() => View();
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
