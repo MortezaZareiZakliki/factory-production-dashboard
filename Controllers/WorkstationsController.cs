@@ -2,9 +2,11 @@
 using FactoryDashboard.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authorization;
 
 namespace FactoryDashboard.Controllers
 {
+    [Authorize]
     public class WorkstationsController : Controller
     {
         private readonly AppDbContext _context;
@@ -56,6 +58,7 @@ namespace FactoryDashboard.Controllers
         }
 
         // GET: /Workstations/Edit/5
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null) return NotFound();
@@ -67,6 +70,7 @@ namespace FactoryDashboard.Controllers
         }
 
         // POST: /Workstations/Edit/5
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, Workstation workstation)
@@ -92,6 +96,7 @@ namespace FactoryDashboard.Controllers
         }
 
         // GET: /Workstations/Delete/5
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null) return NotFound();
@@ -105,6 +110,7 @@ namespace FactoryDashboard.Controllers
         }
 
         // POST: /Workstations/Delete/5
+        [Authorize(Roles = "Admin")]
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)

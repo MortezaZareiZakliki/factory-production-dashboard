@@ -1,12 +1,14 @@
 ﻿using FactoryDashboard.Data;
 using FactoryDashboard.Models;
 using FactoryDashboard.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 
 namespace FactoryDashboard.Controllers;
 
+[Authorize]
 public class ProductionLogsController : Controller
 {
     private readonly AppDbContext _context;

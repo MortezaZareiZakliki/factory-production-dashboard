@@ -1,5 +1,6 @@
 using FactoryDashboard.Data;
 using FactoryDashboard.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Diagnostics;
@@ -17,12 +18,14 @@ namespace FactoryDashboard.Controllers
             _logger = logger;
         }
 
+        [Authorize]
         public IActionResult Index()
         {
             return View();
         }
 
         // ===== API: Dashboard summary =====
+        [Authorize]
         [HttpGet]
         public async Task<IActionResult> GetDashboardData() 
         {
