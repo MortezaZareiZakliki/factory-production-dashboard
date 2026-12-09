@@ -111,6 +111,7 @@ namespace FactoryDashboard.Controllers
 
             var logs = await _context.ProductionLogs
                 .Include(p => p.Workstation)
+                .ThenInclude(w => w!.Translations)
                 .Where(p => p.LogDate >= from && p.LogDate <= to)
                 .ToListAsync();
 
