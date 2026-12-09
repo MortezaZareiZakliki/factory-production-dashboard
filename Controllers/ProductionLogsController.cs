@@ -44,10 +44,12 @@ public class ProductionLogsController : Controller
             .ThenBy(p => p.Shift)
             .ToListAsync();
 
+        var workstations = await _context.Workstations.ToListAsync();
+
         var vm = new ProductionLogListViewModel
         {
             Logs = logs,
-            Workstations = await _context.Workstations.OrderBy(w => w.Name).ToListAsync(),
+            Workstations = workstations.OrderBy(w => w.Name).ToList(),
             FilterWorkstationId = workstationId,
             FilterFromDate = fromDate,
             FilterToDate = toDate,

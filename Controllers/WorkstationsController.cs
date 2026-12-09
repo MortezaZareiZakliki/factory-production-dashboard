@@ -26,8 +26,8 @@ namespace FactoryDashboard.Controllers
         {
             var workstations = await _context.Workstations
                 .Include(w => w.Translations)
-                .OrderBy(w => w.Name)
                 .ToListAsync();
+            workstations = workstations.OrderBy(w => w.Name).ToList();
             return View(workstations);
         }
 
