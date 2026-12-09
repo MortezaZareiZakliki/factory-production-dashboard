@@ -13,19 +13,28 @@ public class ProductionLog
     [ForeignKey(nameof(WorkstationId))]
     public Workstation? Workstation { get; set; }
 
-    [Required]
+    [Required(ErrorMessage = "Required")]
+    [DataType(DataType.Date)]
+    [Display(Name = "LogDate")]
     public DateTime LogDate { get; set; } = DateTime.Today;
 
-    [Range(1, 24)]
+    [Required(ErrorMessage = "Required")]
+    [Range(1, 3, ErrorMessage = "Range")]
+    [Display(Name = "Shift")]
     public int Shift { get; set; }   // 1=Morning, 2=Evening, 3=Night
 
-    [Range(0, int.MaxValue)]
+    [Required(ErrorMessage = "Required")]
+    [Range(0, int.MaxValue, ErrorMessage = "Range")]
+    [Display(Name = "ProducedUnits")]
     public int ProducedUnits { get; set; }
 
-    [Range(0, int.MaxValue)]
+    [Required(ErrorMessage = "Required")]
+    [Range(0, int.MaxValue, ErrorMessage = "Range")]
+    [Display(Name = "DefectiveUnits")]
     public int DefectiveUnits { get; set; }
 
-    [StringLength(500)]
+    [StringLength(500, ErrorMessage = "StringLength")]
+    [Display(Name = "Notes")]
     public string? Notes { get; set; }
 
     public DateTime CreatedAt { get; set; } = DateTime.Now;

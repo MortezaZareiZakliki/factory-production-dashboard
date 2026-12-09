@@ -8,7 +8,7 @@
 
 <dl class="row">
     <dt class="col-sm-3">Date</dt>
-    <dd class="col-sm-9">@Model.LogDate.ToString("yyyy-MM-dd")</dd>
+    <dd class="col-sm-9">@Model.LogDate.ToLocalDateString()</dd>
     <dt class="col-sm-3">Workstation</dt>
     <dd class="col-sm-9">@Model.Workstation?.Name</dd>
     <dt class="col-sm-3">Shift</dt>

@@ -1,10 +1,10 @@
-﻿@model FactoryDashboard.Models.Workstation
+﻿@model FactoryDashboard.ViewModels.WorkstationCreateViewModel
 
 @{
     ViewData["Title"] = "Create Workstation";
 }
 
-<h1>Create Workstation</h1>
+<h1>@Localizer["CreateWorkstation"]</h1>
 
 <div class="row">
     <div class="col-md-6">
@@ -35,8 +35,8 @@
                 <span asp-validation-for="Status" class="text-danger"></span>
             </div>
 
-            <button type="submit" class="btn btn-primary">Create</button>
-            <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">@Localizer["Save"]</button>
+            <a asp-action="Index" class="btn btn-secondary">@Localizer["Cancel"]</a>
         </form>
     </div>
 </div>

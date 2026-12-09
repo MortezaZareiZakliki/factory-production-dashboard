@@ -1,10 +1,10 @@
-﻿@model FactoryDashboard.Models.Workstation
+﻿@model FactoryDashboard.ViewModels.WorkstationCreateViewModel
 
 @{
-    ViewData["Title"] = "Edit Workstation";
+    ViewData["Title"] = @Localizer["EditWorkstation"];
 }
 
-<h1>Edit Workstation</h1>
+<h1>@Localizer["EditWorkstation"]</h1>
 
 <div class="row">
     <div class="col-md-6">
@@ -36,8 +36,27 @@
                 <span asp-validation-for="Status" class="text-danger"></span>
             </div>
 
-            <button type="submit" class="btn btn-primary">Save</button>
-            <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+            <!-- ===== بخش مدیریت ترجمه‌ها (فقط در Edit) ===== -->
+            @if (Model.Translations.Any(t => !t.IsCurrentLanguage))
+            {
+                <hr />
+                <h5>@Localizer["OtherTranslations"]</h5>
+                <p class="text-muted">@Localizer["OtherTranslationsDescription"]</p>
+
+                @for (int i = 0; i < Model.Translations.Count; i++)
+                {
+                    if (Model.Translations[i].IsCurrentLanguage) continue;
+
+                    <div class="mb-3">
+                        <label class="form-label">@Model.Translations[i].LanguageCode</label>
+                        <input name="Translations[@i].Name" value="@Model.Translations[i].Name" class="form-control" />
+                        <input type="hidden" name="Translations[@i].LanguageCode" value="@Model.Translations[i].LanguageCode" />
+                    </div>
+                }
+            }
+
+            <button type="submit" class="btn btn-primary">@Localizer["Save"]</button>
+            <a asp-action="Index" class="btn btn-secondary">@Localizer["Cancel"]</a>
         </form>
     </div>
 </div>

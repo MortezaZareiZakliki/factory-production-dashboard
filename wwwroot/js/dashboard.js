@@ -20,7 +20,8 @@ $(function () {
             },
             error: function (xhr, status, error) {
                 console.error('Failed to load dashboard:', error);
-                $('#lastUpdated').text('Error loading data');
+                const errMsg = window.translations.errorLoading || 'Error loading data';
+                $('#lastUpdated').text(errMsg);
             }
         });
     }
@@ -120,7 +121,8 @@ $(function () {
         tbody.empty();
 
         if (perWorkstation.length === 0) {
-            tbody.append('<tr><td colspan="4" class="text-muted">No production today</td></tr>');
+            const noData = window.translations.noData || 'No data';
+            tbody.append(`<tr><td colspan="4" class="text-muted">${noData}</td></tr>`);
             return;
         }
 
@@ -139,7 +141,14 @@ $(function () {
     // ===== Last updated =====
     function updateLastUpdated() {
         const now = new Date();
-        $('#lastUpdated').text(now.toLocaleTimeString());
+        const label = window.translations.lastUpdated || 'Last updated';
+        $('#lastUpdated').text(`${label}: ${now.toLocaleTimeString(window.currentLang === 'fa' ? 'fa-IR' : 'en-US')}`);
+    }
+
+    // ===== Show Loading =====
+    function showLoading() {
+        const loadingMsg = window.translations.loading || 'Loading...';
+        $('#workstationTableBody').html(`<tr><td colspan="4" class="text-muted">${loadingMsg}</td></tr>`);
     }
 
     // ===== Initial load =====

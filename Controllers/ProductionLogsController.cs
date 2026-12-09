@@ -1,10 +1,12 @@
 ﻿using FactoryDashboard.Data;
 using FactoryDashboard.Models;
+using FactoryDashboard.Resources;
 using FactoryDashboard.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 
 namespace FactoryDashboard.Controllers;
 
@@ -12,10 +14,12 @@ namespace FactoryDashboard.Controllers;
 public class ProductionLogsController : Controller
 {
     private readonly AppDbContext _context;
+    private readonly IStringLocalizer<SharedResource> _localizer;
 
-    public ProductionLogsController(AppDbContext context)
+    public ProductionLogsController(AppDbContext context, IStringLocalizer<SharedResource> localizer)
     {
         _context = context;
+        _localizer = localizer;
     }
 
     // GET: /ProductionLogs?workstationId=1&fromDate=...&toDate=...
@@ -23,6 +27,7 @@ public class ProductionLogsController : Controller
     {
         var query = _context.ProductionLogs
             .Include(p => p.Workstation)
+            .ThenInclude(w => w!.Translations)
             .AsQueryable();
 
         if (workstationId.HasValue)
@@ -87,7 +92,7 @@ public class ProductionLogsController : Controller
 
             _context.ProductionLogs.Add(log);
             await _context.SaveChangesAsync();
-            TempData["Success"] = "Production log created successfully.";
+            TempData["Success"] = _localizer["ProductionLogCreated"];
             return RedirectToAction(nameof(Index));
         }
 
@@ -123,7 +128,7 @@ public class ProductionLogsController : Controller
         {
             _context.ProductionLogs.Remove(log);
             await _context.SaveChangesAsync();
-            TempData["Success"] = "Production log deleted.";
+            TempData["Success"] = _localizer["ProductionLogDeleted"];
         }
         return RedirectToAction(nameof(Index));
     }

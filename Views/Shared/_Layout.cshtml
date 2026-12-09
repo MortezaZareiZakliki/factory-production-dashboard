@@ -2,8 +2,36 @@
 @inject SignInManager<IdentityUser> SignInManager
 @inject UserManager<IdentityUser> UserManager
 
+@{
+    var culture = System.Globalization.CultureInfo.CurrentUICulture.Name;
+    var isRtl = culture.StartsWith("fa");
+}
+
+@if (isRtl)
+{
+    <link rel="stylesheet" href="~/css/bootstrap.rtl.min.css" />
+}
+else
+{
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+}
+
+@{
+    var currentCulture = System.Globalization.CultureInfo.CurrentUICulture.Name;
+    var langCode = currentCulture.StartsWith("fa") ? "fa" : "en";
+    var currentLang = currentCulture.StartsWith("fa") ? "فارسی" : "English";
+    var translationFilePath = System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "wwwroot", "js", "translations", $"{langCode}.json");
+    var translationJson = System.IO.File.Exists(translationFilePath)
+        ? System.IO.File.ReadAllText(translationFilePath)
+        : "{}";
+}
+@* <script>
+    window.translations = @Html.Raw(translationJson);
+    window.currentLang = '@langCode';
+</script> *@
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="@culture" dir="@(isRtl ? "rtl" : "ltr")">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -24,41 +52,55 @@
                 </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">@Localizer["Home"]</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">@Localizer["Privacy"]</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-controller="Workstations" asp-action="Index">@Localizer["Workstations"]</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-controller="ProductionLogs" asp-action="Index">@Localizer["ProductionLogs"]</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-controller="Home" asp-action="OeeReport">@Localizer["OeeReport"]</a>
+                        </li>
+
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle text-dark" href="#" id="langDropdown" data-bs-toggle="dropdown">
+                                @currentLang
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li>
+                                    <a class="dropdown-item" asp-controller="Language" asp-action="Set" asp-route-culture="fa-IR" asp-route-returnUrl="@Context.Request.Path">فارسی</a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" asp-controller="Language" asp-action="Set" asp-route-culture="en-US" asp-route-returnUrl="@Context.Request.Path">English</a>
+                                </li>
+                            </ul>
+                        </li>
                         @if (SignInManager.IsSignedIn(User))
                         {
                             <li class="nav-item">
-                                <span class="nav-link text-dark">سلام @User.Identity?.Name</span>
+                                <span class="nav-link text-dark">@Localizer["Hello"] @User.Identity?.Name</span>
                             </li>
                             <li class="nav-item">
                                 <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
-                                    <button type="submit" class="nav-link btn btn-link text-dark">خروج</button>
+                                    <button type="submit" class="nav-link btn btn-link text-dark">@Localizer["Logout"]</button>
                                 </form>
                             </li>
                         }
                         else
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Register">ثبت‌نام</a>
+                                <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Register">@Localizer["Register"]</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Login">ورود</a>
+                                <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Login">@Localizer["Login"]</a>
                             </li>
                         }
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Workstations" asp-action="Index">Workstations</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="ProductionLogs" asp-action="Index">Production Logs</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Home" asp-action="OeeReport">OEE Report</a>
-                        </li>
                     </ul>
                 </div>
             </div>

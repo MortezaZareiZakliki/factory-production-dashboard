@@ -1,10 +1,10 @@
 ﻿@model FactoryDashboard.ViewModels.ProductionLogListViewModel
 @{
-    ViewData["Title"] = "Production Logs";
+    ViewData["Title"] = @Localizer["ProductionLogs"];
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h1>Production Logs</h1>
+    <h1>@Localizer["ProductionLogs"]</h1>
     <a asp-action="Create" class="btn btn-primary">+ New Log</a>
 </div>
 
@@ -87,7 +87,7 @@
         @foreach (var log in Model.Logs)
         {
             <tr>
-                <td>@log.LogDate.ToString("yyyy-MM-dd")</td>
+                <td>@log.LogDate.ToLocalDateString()</td>
                 <td>@log.ShiftName</td>
                 <td>@log.Workstation?.Name</td>
                 <td>@log.ProducedUnits</td>

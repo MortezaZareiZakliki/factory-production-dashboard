@@ -2,7 +2,7 @@
     ViewData["Title"] = "OEE Report";
 }
 
-<h1 class="mb-4">OEE Report</h1>
+<h1 class="mb-4">@Localizer["OeeReport"]</h1>
 <p class="text-muted">
     OEE = Availability × Performance × Quality
 </p>
@@ -118,7 +118,7 @@
                         updateOeeChart(data.oeeData);
                     },
                     error: function () {
-                        alert('Failed to load OEE report');
+                        alert(window.translations.errorLoading || 'Error loading data');
                     }
                 });
             }
@@ -133,7 +133,8 @@
             function updateOeeTable(rows) {
                 const tbody = $('#oeeTableBody').empty();
                 if (rows.length === 0) {
-                    tbody.append('<tr><td colspan="8" class="text-muted">No data for this period</td></tr>');
+                    const noData = window.translations.noData || 'No data';
+                    tbody.append(`<tr><td colspan="8" class="text-muted">${noData}</td></tr>`);
                     return;
                 }
                 rows.forEach(function (r) {
@@ -169,7 +170,7 @@
                     data: {
                         labels: labels,
                         datasets: [{
-                            label: 'OEE %',
+                            label: (window.translations.oee || 'OEE') + ' %',
                             data: oeeValues,
                             backgroundColor: oeeValues.map(v =>
                                 v >= 85 ? 'rgba(75, 192, 192, 0.7)' :

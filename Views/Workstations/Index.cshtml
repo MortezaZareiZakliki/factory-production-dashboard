@@ -1,12 +1,12 @@
 ﻿@model IEnumerable<FactoryDashboard.Models.Workstation>
 
 @{
-    ViewData["Title"] = "Workstations";
+    ViewData["Title"] = @Localizer["Workstations"];
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h1>Workstations</h1>
-    <a asp-action="Create" class="btn btn-primary">+ New Workstation</a>
+    <h1>@Localizer["Workstations"]</h1>
+    <a asp-action="Create" class="btn btn-primary">@Localizer["Create"]</a>
 </div>
 
 @if(TempData["Success"] != null)
@@ -49,7 +49,7 @@
                             break;
                     }
                 </td>
-                <td>@ws.CreatedAt.ToString("yyyy-MM-dd")</td>
+                <td>@ws.CreatedAt.ToLocalDateString()</td>
                 <td>
                     <a asp-action="Details" asp-route-id="@ws.Id" class="btn btn-sm btn-info">Details</a>
                     <a asp-action="Edit" asp-route-id="@ws.Id" class="btn btn-sm btn-warning">Edit</a>

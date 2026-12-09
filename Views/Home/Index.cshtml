@@ -1,15 +1,16 @@
 ﻿@{
-    ViewData["Title"] = "Production Dashboard";
-}
+    ViewData["Title"] = @Localizer["Dashboard"];
 
-<h1 class="mb-4">Production Dashboard</h1>
+    var currentCulture = @Localizer["Dashboard"];
+}
+<h1 class="mb-4">@Localizer["Dashboard"]</h1>
 
 <!-- Summary Cards -->
 <div class="row mb-4" id="summaryCards">
     <div class="col-md-3">
         <div class="card text-bg-primary">
             <div class="card-body">
-                <h6>Total Workstations</h6>
+                <h6>@Localizer["TotalWorkstations"]</h6>
                 <h2 id="totalWorkstations">-</h2>
             </div>
         </div>
@@ -43,7 +44,7 @@
 <!-- Last updated -->
 <div class="text-muted mb-3">
     Last updated: <span id="lastUpdated">-</span>
-    <button id="refreshBtn" class="btn btn-sm btn-outline-secondary ms-2">Refresh Now</button>
+    <button id="refreshBtn" class="btn btn-sm btn-outline-secondary ms-2">@Localizer["RefreshNow"]</button>
 </div>
 
 <!-- Charts -->
@@ -87,6 +88,12 @@
 </div>
 
 @section Scripts {
+    <script>
+        window.translations = {
+            lastUpdated: '@Localizer["LastUpdated"]',
+            noData: '@Localizer["NoData"]'
+        };
+    </script>
     <script src="~/js/chart.umd.min.js" asp-append-version="true"></script>
     <script src="~/js/dashboard.js" asp-append-version="true"></script>
 }

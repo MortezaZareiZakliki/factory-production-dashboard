@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace FactoryDashboard.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261208095748_AddIdentity")]
-    partial class AddIdentity
+    [Migration("20261208155300_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -126,11 +126,6 @@ namespace FactoryDashboard.Migrations
                     b.Property<int>("HourlyCapacity")
                         .HasColumnType("int");
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
@@ -145,7 +140,6 @@ namespace FactoryDashboard.Migrations
                             Code = "CUT-01",
                             CreatedAt = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             HourlyCapacity = 120,
-                            Name = "Cutting A",
                             Status = 1
                         },
                         new
@@ -154,7 +148,6 @@ namespace FactoryDashboard.Migrations
                             Code = "DRL-01",
                             CreatedAt = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             HourlyCapacity = 80,
-                            Name = "Drilling B",
                             Status = 1
                         },
                         new
@@ -163,8 +156,80 @@ namespace FactoryDashboard.Migrations
                             Code = "WLD-01",
                             CreatedAt = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             HourlyCapacity = 60,
-                            Name = "Welding C",
                             Status = 2
+                        });
+                });
+
+            modelBuilder.Entity("FactoryDashboard.Models.WorkstationTranslation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("LanguageCode")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("nvarchar(5)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("WorkstationId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("WorkstationId", "LanguageCode")
+                        .IsUnique();
+
+                    b.ToTable("WorkstationTranslations");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            LanguageCode = "en",
+                            Name = "Cutting A",
+                            WorkstationId = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            LanguageCode = "fa",
+                            Name = "برش A",
+                            WorkstationId = 1
+                        },
+                        new
+                        {
+                            Id = 3,
+                            LanguageCode = "en",
+                            Name = "Drilling B",
+                            WorkstationId = 2
+                        },
+                        new
+                        {
+                            Id = 4,
+                            LanguageCode = "fa",
+                            Name = "سوراخ‌کاری B",
+                            WorkstationId = 2
+                        },
+                        new
+                        {
+                            Id = 5,
+                            LanguageCode = "en",
+                            Name = "Welding C",
+                            WorkstationId = 3
+                        },
+                        new
+                        {
+                            Id = 6,
+                            LanguageCode = "fa",
+                            Name = "جوشکاری C",
+                            WorkstationId = 3
                         });
                 });
 
@@ -313,10 +378,12 @@ namespace FactoryDashboard.Migrations
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
                 {
                     b.Property<string>("LoginProvider")
-                        .HasColumnType("nvarchar(450)");
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
 
                     b.Property<string>("ProviderKey")
-                        .HasColumnType("nvarchar(450)");
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
 
                     b.Property<string>("ProviderDisplayName")
                         .HasColumnType("nvarchar(max)");
@@ -353,10 +420,12 @@ namespace FactoryDashboard.Migrations
                         .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("LoginProvider")
-                        .HasColumnType("nvarchar(450)");
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
 
                     b.Property<string>("Name")
-                        .HasColumnType("nvarchar(450)");
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
 
                     b.Property<string>("Value")
                         .HasColumnType("nvarchar(max)");
@@ -372,6 +441,17 @@ namespace FactoryDashboard.Migrations
                         .WithMany()
                         .HasForeignKey("WorkstationId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Workstation");
+                });
+
+            modelBuilder.Entity("FactoryDashboard.Models.WorkstationTranslation", b =>
+                {
+                    b.HasOne("FactoryDashboard.Models.Workstation", "Workstation")
+                        .WithMany("Translations")
+                        .HasForeignKey("WorkstationId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Workstation");
@@ -426,6 +506,11 @@ namespace FactoryDashboard.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("FactoryDashboard.Models.Workstation", b =>
+                {
+                    b.Navigation("Translations");
                 });
 #pragma warning restore 612, 618
         }
