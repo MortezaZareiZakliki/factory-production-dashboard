@@ -104,7 +104,7 @@ public class ProductionLogsController : Controller
 
             _context.ProductionLogs.Add(log);
             await _context.SaveChangesAsync();
-            TempData["Success"] = _localizer["ProductionLogCreated"];
+            TempData["Success"] = _localizer["ProductionLogCreated"].Value;
             return RedirectToAction(nameof(Index));
         }
 
@@ -150,7 +150,7 @@ public class ProductionLogsController : Controller
         {
             _context.ProductionLogs.Remove(log);
             await _context.SaveChangesAsync();
-            TempData["Success"] = _localizer["ProductionLogDeleted"];
+            TempData["Success"] = _localizer["ProductionLogDeleted"].Value;
         }
         return RedirectToAction(nameof(Index));
     }

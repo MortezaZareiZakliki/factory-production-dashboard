@@ -74,7 +74,7 @@ namespace FactoryDashboard.Controllers
 
                 _context.Workstations.Add(workstation);
                 await _context.SaveChangesAsync();
-                TempData["Success"] = _localizer["WorkstationCreated", vm.Name];
+                TempData["Success"] = _localizer["WorkstationCreated", vm.Name].Value;
                 return RedirectToAction(nameof(Index));
             }
             return View(vm);
@@ -180,7 +180,7 @@ namespace FactoryDashboard.Controllers
                     }
 
                     await _context.SaveChangesAsync();
-                    TempData["Success"] = _localizer["WorkstationUpdated", workstation.Name];
+                    TempData["Success"] = _localizer["WorkstationUpdated", workstation.Name].Value;
                 }
                 catch (DbUpdateConcurrencyException)
                 {
@@ -218,7 +218,7 @@ namespace FactoryDashboard.Controllers
             {
                 _context.Workstations.Remove(workstation);
                 await _context.SaveChangesAsync();
-                TempData["Success"] = _localizer["WorkstationDeleted", workstation.Name];
+                TempData["Success"] = _localizer["WorkstationDeleted", workstation.Name].Value;
             }
             return RedirectToAction(nameof(Index));
         }
