@@ -36,7 +36,11 @@ namespace FactoryDashboard.Controllers
             var totalWorkstations = await _context.Workstations.CountAsync();
             var activeWorkstations = await _context.Workstations.CountAsync(w => w.Status == WorkstationStatus.Active);
 
-            var todayLogs = await _context.ProductionLogs.Where(p => p.LogDate == today).ToListAsync();
+            var todayLogs = await _context.ProductionLogs
+                .Include(p => p.Workstation)
+                .ThenInclude(w => w!.Translations)
+                .Where(p => p.LogDate == today)
+                .ToListAsync();
 
             var totalProducedToday = todayLogs.Sum(p => p.ProducedUnits);
             var totalDefectiveToday = todayLogs.Sum(p => p.DefectiveUnits);
@@ -107,6 +111,7 @@ namespace FactoryDashboard.Controllers
 
             var logs = await _context.ProductionLogs
                 .Include(p => p.Workstation)
+                .ThenInclude(w => w!.Translations)
                 .Where(p => p.LogDate >= from && p.LogDate <= to)
                 .ToListAsync();
 
