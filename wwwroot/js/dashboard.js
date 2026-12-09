@@ -142,7 +142,7 @@ $(function () {
     function updateLastUpdated() {
         const now = new Date();
         const label = window.translations.lastUpdated || 'Last updated';
-        $('#lastUpdated').text(`${label}: ${now.toLocaleTimeString(window.currentLang === 'fa' ? 'fa-IR' : 'en-US')}`);
+        $('#lastUpdated').html(`${label}: ${now.toLocaleTimeString(window.currentLang === 'fa' ? 'fa-IR' : 'en-US')}`);
     }
 
     // ===== Show Loading =====
