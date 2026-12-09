@@ -42,7 +42,8 @@ else
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/FactoryDashboard.styles.css" asp-append-version="true" />
 </head>
-<body>
+
+<body class="d-flex flex-column min-vh-100">
     <header>
         <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm py-2">
             <div class="container-fluid px-4">
@@ -94,15 +95,85 @@ else
             </div>
         </nav>
     </header>
+
     <div class="container mt-5">
-        <main role="main" class="pb-3">
+        <main role="main" class="flex-grow-1 pb-5">
             @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
+    <footer class="footer py-4 bg-dark text-light mt-5 mb-0">
         <div class="container">
-            &copy; 2026 - FactoryDashboard - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            <div class="row g-4">
+            
+                <div class="col-lg-4 col-md-6">
+                    <h5 class="text-white fw-bold mb-3">
+                        <i class="bi bi-building-gear text-primary me-2"></i> FactoryDashboard
+                    </h5>
+                    <p class="text-white small lh-lg mb-0">
+                        @Localizer["FooterDescription"]
+                    </p>
+                </div>
+
+                <div class="col-lg-2 col-md-6">
+                    <h6 class="text-white fw-bold mb-3">@Localizer["QuickLinks"]</h6>
+                    <ul class="list-unstyled small mb-0">
+                        <li class="mb-2">
+                            <a asp-controller="Home" asp-action="Index" class="text-white text-decoration-none hover-white">
+                                <i class="bi bi-chevron-left small me-1"></i> @Localizer["Home"]
+                            </a>
+                        </li>
+                        <li class="mb-2">
+                            <a asp-controller="Workstations" asp-action="Index" class="text-white text-decoration-none hover-white">
+                                <i class="bi bi-chevron-left small me-1"></i> @Localizer["Workstations"]
+                            </a>
+                        </li>
+                        <li class="mb-2">
+                            <a asp-controller="ProductionLogs" asp-action="Index" class="text-white text-decoration-none hover-white">
+                                <i class="bi bi-chevron-left small me-1"></i> @Localizer["ProductionLogs"]
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <h6 class="text-white fw-bold mb-3">@Localizer["ContactUs"]</h6>
+                    <ul class="list-unstyled small text-white mb-0">
+                        <li class="mb-2">
+                            <i class="bi bi-geo-alt me-2"></i> @Localizer["Address"]
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-envelope me-2"></i> test@factory.test
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-telephone me-2"></i> 09374382584
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <h6 class="text-white fw-bold mb-3">@Localizer["FollowUs"]</h6>
+                    <div class="d-flex gap-2">
+                        <a href="https://github.com/MortezaZareiZakliki/factory-production-dashboard" class="btn btn-outline-light btn-sm rounded-circle" aria-label="GitHub">
+                            <i class="bi bi-github"></i>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+            <hr class="my-4 border-secondary">
+
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mt-3 small text-white">
+                <div class="mb-2 mb-md-0">
+                    &copy; @DateTime.Now.Year - FactoryDashboard. @Localizer["AllRightsReserved"]
+                </div>
+    
+                <div>
+                    <a asp-area="" asp-controller="Home" asp-action="Privacy" class="text-white text-decoration-none hover-white me-3">@Localizer["Privacy"]</a>
+                    <a href="#" class="text-white text-decoration-none hover-white">@Localizer["TermsOfService"]</a>
+                </div>
+            </div>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

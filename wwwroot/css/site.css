@@ -17,10 +17,6 @@ html {
   min-height: 100%;
 }
 
-body {
-  margin-bottom: 60px;
-}
-
 .form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
   color: var(--bs-secondary-color);
   text-align: end;
@@ -49,4 +45,31 @@ body {
 
 html[dir="rtl"] .navbar-nav .nav-link {
     text-align: right;
+}
+
+.hover-white {
+    transition: color 0.3s ease;
+}
+
+.hover-white:hover {
+    color: #ffffff !important;
+}
+
+.footer {
+    width: 100%;
+    position: unset !important;
+    white-space: unset !important;
+    bottom: unset !important;
+    line-height: unset !important;
+}
+
+.footer .btn-outline-light:hover {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+    color: white;
+}
+
+html[dir="rtl"] .footer .bi-chevron-left::before {
+    display: inline-block;
+    transform: rotate(180deg);
 }

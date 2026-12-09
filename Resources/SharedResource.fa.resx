@@ -348,4 +348,31 @@
   <data name="OeeComparison" xml:space="preserve">
     <value>مقایسه OEE</value>
   </data>
+  <data name="FooterDescription" xml:space="preserve">
+    <value>یک راهکار جامع برای پایش و مدیریت خطوط تولید کارخانه، ردیابی OEE و افزایش بهره‌وری.</value>
+  </data>
+  <data name="QuickLinks" xml:space="preserve">
+    <value>لینک‌های سریع</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>خانه</value>
+  </data>
+  <data name="ContactUs" xml:space="preserve">
+    <value>تماس با ما</value>
+  </data>
+  <data name="Address" xml:space="preserve">
+    <value>ایران، تبریز</value>
+  </data>
+  <data name="FollowUs" xml:space="preserve">
+    <value>ما را دنبال کنید</value>
+  </data>
+  <data name="AllRightsReserved" xml:space="preserve">
+    <value>کلیه حقوق محفوظ است.</value>
+  </data>
+  <data name="Privacy" xml:space="preserve">
+    <value>سیاست حفظ حریم خصوصی</value>
+  </data>
+  <data name="TermsOfService" xml:space="preserve">
+    <value>قوانین و مقررات</value>
+  </data>
 </root>

@@ -348,4 +348,31 @@
   <data name="OeeComparison" xml:space="preserve">
     <value>OEE Comparison</value>
   </data>
+  <data name="FooterDescription" xml:space="preserve">
+    <value>A comprehensive solution for monitoring and managing factory production lines, tracking OEE, and improving efficiency.</value>
+  </data>
+  <data name="QuickLinks" xml:space="preserve">
+    <value>Quick Links</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="ContactUs" xml:space="preserve">
+    <value>Contact Us</value>
+  </data>
+  <data name="Address" xml:space="preserve">
+    <value>Iran, Tabriz</value>
+  </data>
+  <data name="FollowUs" xml:space="preserve">
+    <value>Follow Us</value>
+  </data>
+  <data name="AllRightsReserved" xml:space="preserve">
+    <value>All Rights Reserved.</value>
+  </data>
+  <data name="Privacy" xml:space="preserve">
+    <value>Privacy Policy</value>
+  </data>
+  <data name="TermsOfService" xml:space="preserve">
+    <value>Terms of Service</value>
+  </data>
 </root>
