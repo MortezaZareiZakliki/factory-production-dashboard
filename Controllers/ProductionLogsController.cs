@@ -63,13 +63,23 @@ public class ProductionLogsController : Controller
     // GET: /ProductionLogs/Create
     public async Task<IActionResult> Create()
     {
+        var workstationsFromDb = await _context.Workstations
+        .Include(w => w.Translations)
+        .Where(w => w.Status == WorkstationStatus.Active)
+        .ToListAsync();
+
+        var selectListItems = workstationsFromDb
+        .OrderBy(w => w.Name)
+        .Select(w => new SelectListItem
+        {
+            Value = w.Id.ToString(),
+            Text = $"{w.Name} ({w.Code})"
+        })
+        .ToList();
+
         var vm = new ProductionLogCreateViewModel
         {
-            Workstations = await _context.Workstations
-                .Where(w => w.Status == WorkstationStatus.Active)
-                .OrderBy(w => w.Name)
-                .Select(w => new SelectListItem { Value = w.Id.ToString(), Text = $"{w.Name} ({w.Code})" })
-                .ToListAsync()
+            Workstations = selectListItems
         };
         return View(vm);
     }
@@ -98,11 +108,21 @@ public class ProductionLogsController : Controller
             return RedirectToAction(nameof(Index));
         }
 
-        vm.Workstations = await _context.Workstations
+        var workstationsFromDb = await _context.Workstations
+            .Include(w => w.Translations)
             .Where(w => w.Status == WorkstationStatus.Active)
-            .OrderBy(w => w.Name)
-            .Select(w => new SelectListItem { Value = w.Id.ToString(), Text = $"{w.Name} ({w.Code})" })
             .ToListAsync();
+
+        var selectListItems = workstationsFromDb
+            .OrderBy(w => w.Name)
+            .Select(w => new SelectListItem
+            {
+                Value = w.Id.ToString(),
+                Text = $"{w.Name} ({w.Code})"
+            })
+            .ToList();
+
+        vm.Workstations = selectListItems;
 
         return View(vm);
     }
