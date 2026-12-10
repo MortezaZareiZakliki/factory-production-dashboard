@@ -99,7 +99,13 @@ public class ProductionLogsController : Controller
                 ProducedUnits = vm.ProducedUnits,
                 DefectiveUnits = vm.DefectiveUnits,
                 Notes = vm.Notes,
-                CreatedAt = DateTime.Now
+                CreatedAt = DateTime.Now,
+
+                Temperature = vm.Temperature,
+                Pressure = vm.Pressure,
+                MixingTime = vm.MixingTime,
+                BatchSize = vm.BatchSize,
+                RawMaterialQualityIndex = vm.RawMaterialQualityIndex
             };
 
             _context.ProductionLogs.Add(log);
@@ -108,21 +114,7 @@ public class ProductionLogsController : Controller
             return RedirectToAction(nameof(Index));
         }
 
-        var workstationsFromDb = await _context.Workstations
-            .Include(w => w.Translations)
-            .Where(w => w.Status == WorkstationStatus.Active)
-            .ToListAsync();
-
-        var selectListItems = workstationsFromDb
-            .OrderBy(w => w.Name)
-            .Select(w => new SelectListItem
-            {
-                Value = w.Id.ToString(),
-                Text = $"{w.Name} ({w.Code})"
-            })
-            .ToList();
-
-        vm.Workstations = selectListItems;
+        vm.Workstations = await GetWorkstationsForDropdown();
 
         return View(vm);
     }
@@ -140,6 +132,71 @@ public class ProductionLogsController : Controller
         return View(log);
     }
 
+    public async Task<IActionResult> Edit(int? id)
+    {
+        if (id == null) return NotFound();
+
+        var log = await _context.ProductionLogs
+            .Include(p => p.Workstation)
+            .FirstOrDefaultAsync(p => p.Id == id);
+
+        if (log == null) return NotFound();
+
+        var vm = new ProductionLogCreateViewModel
+        {
+            Id = log.Id,
+            WorkstationId = log.WorkstationId,
+            LogDate = log.LogDate,
+            Shift = log.Shift,
+            ProducedUnits = log.ProducedUnits,
+            DefectiveUnits = log.DefectiveUnits,
+            Notes = log.Notes,
+
+            Temperature = log.Temperature,
+            Pressure = log.Pressure,
+            MixingTime = log.MixingTime,
+            BatchSize = log.BatchSize,
+            RawMaterialQualityIndex = log.RawMaterialQualityIndex,
+
+            Workstations = await GetWorkstationsForDropdown()
+        };
+
+        return View(vm);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(int id, ProductionLogCreateViewModel vm)
+    {
+        if (id != vm.Id) return NotFound();
+
+        if (ModelState.IsValid)
+        {
+            var log = await _context.ProductionLogs.FindAsync(id);
+            if (log == null) return NotFound();
+
+            log.WorkstationId = vm.WorkstationId;
+            log.LogDate = vm.LogDate;
+            log.Shift = vm.Shift;
+            log.ProducedUnits = vm.ProducedUnits;
+            log.DefectiveUnits = vm.DefectiveUnits;
+            log.Notes = vm.Notes;
+
+            log.Temperature = vm.Temperature;
+            log.Pressure = vm.Pressure;
+            log.MixingTime = vm.MixingTime;
+            log.BatchSize = vm.BatchSize;
+            log.RawMaterialQualityIndex = vm.RawMaterialQualityIndex;
+
+            await _context.SaveChangesAsync();
+            TempData["Success"] = _localizer["ProductionLogUpdated"].Value;
+            return RedirectToAction(nameof(Index));
+        }
+
+        vm.Workstations = await GetWorkstationsForDropdown();
+        return View(vm);
+    }
+
     // POST: /ProductionLogs/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
@@ -153,5 +210,36 @@ public class ProductionLogsController : Controller
             TempData["Success"] = _localizer["ProductionLogDeleted"].Value;
         }
         return RedirectToAction(nameof(Index));
+    }
+
+    public async Task<IActionResult> Details(int? id)
+    {
+        if (id == null) return NotFound();
+
+        var log = await _context.ProductionLogs
+            .Include(p => p.Workstation)
+            .ThenInclude(w => w.Translations)
+            .FirstOrDefaultAsync(p => p.Id == id);
+
+        if (log == null) return NotFound();
+
+        return View(log);
+    }
+
+    private async Task<List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>> GetWorkstationsForDropdown()
+    {
+        var workstations = await _context.Workstations
+            .Include(w => w.Translations) // حتماً برای ترجمه
+            .Where(w => w.Status == WorkstationStatus.Active)
+            .ToListAsync();
+
+        return workstations
+            .OrderBy(w => w.Name)
+            .Select(w => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem
+            {
+                Value = w.Id.ToString(),
+                Text = $"{w.Name} ({w.Code})"
+            })
+            .ToList();
     }
 }
