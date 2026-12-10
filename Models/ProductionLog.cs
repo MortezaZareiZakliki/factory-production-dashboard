@@ -44,9 +44,9 @@ public class ProductionLog
     public int GoodUnits => ProducedUnits - DefectiveUnits;
 
     [NotMapped]
-    public decimal DefectRate => ProducedUnits > 0
-        ? (decimal)DefectiveUnits / ProducedUnits * 100
-        : 0m;
+    public double DefectRate => ProducedUnits > 0
+        ? (double)DefectiveUnits / ProducedUnits * 100
+        : 0;
 
     [NotMapped]
     public string ShiftName => Shift switch

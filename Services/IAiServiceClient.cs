@@ -1,6 +1,6 @@
 ﻿namespace FactoryDashboard.Services
 {
-    public class IAiServiceClient
+    public interface IAiServiceClient
     {
         Task<QualityPredictionResponse?> PredictQualityAsync(QualityPredictionRequest request);
         Task<AnomalyPredictionResponse?> PredictAnomalyAsync(AnomalyPredictionRequest request);

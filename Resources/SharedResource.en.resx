@@ -402,4 +402,7 @@
   <data name="ProductionLogDetails" xml:space="preserve">
     <value>Production Log Details</value>
   </data>
+  <data name="AiPrediction" xml:space="preserve">
+    <value>AI Prediction</value>
+  </data>
 </root>

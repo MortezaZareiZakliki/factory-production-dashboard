@@ -151,14 +151,55 @@ $(function () {
         $('#workstationTableBody').html(`<tr><td colspan="4" class="text-muted">${loadingMsg}</td></tr>`);
     }
 
+    function loadAiQuality() {
+        const card = $('#ai-quality-card');
+
+        $.ajax({
+            url: '/Home/GetQualityPrediction',
+            type: 'GET',
+            dataType: 'json',
+            timeout: 10000,
+            success: function (data) {
+                if (data.error) {
+                    card.html(`<span class="text-warning small"><i class="bi bi-exclamation-triangle"></i> ${data.error}</span>`);
+                    return;
+                }
+
+                if (data.predicted_defect_rate === undefined) {
+                    card.html(`<span class="text-danger small">Invalid response from AI</span>`);
+                    return;
+                }
+
+                let color = 'success';
+                if (data.status === 'warning') color = 'warning';
+                if (data.status === 'critical' || data.status === 'danger') color = 'danger';
+
+                card.html(`
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3 class="mb-0 text-${color}">${data.predicted_defect_rate.toFixed(1)}%</h3>
+                        <span class="badge bg-${color} text-uppercase">${data.status}</span>
+                    </div>
+                    <small class="text-muted">Model: ${data.model_version || 'v1'}</small>
+                `);
+            },
+            error: function (xhr, status, error) {
+                console.error('AI Service error:', error);
+                card.html(`<span class="text-danger small"><i class="bi bi-x-circle"></i> سرویس هوش مصنوعی در دسترس نیست</span>`);
+            }
+        });
+    }
+
     // ===== Initial load =====
     loadDashboard();
+    loadAiQuality();
 
     // ===== Auto-refresh every 30 seconds =====
     setInterval(loadDashboard, 30000);
+    setInterval(loadAiQuality, 30000);
 
     // ===== Manual refresh button =====
     $('#refreshBtn').on('click', function () {
         loadDashboard();
+        loadAiQuality();
     });
 });

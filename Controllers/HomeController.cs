@@ -1,5 +1,6 @@
 using FactoryDashboard.Data;
 using FactoryDashboard.Models;
+using FactoryDashboard.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -12,10 +13,13 @@ namespace FactoryDashboard.Controllers
         private readonly AppDbContext _context;
         private readonly ILogger<HomeController> _logger;
 
-        public HomeController(AppDbContext context, ILogger<HomeController> logger)
+        private readonly IAiServiceClient _aiServiceClient;
+
+        public HomeController(AppDbContext context, ILogger<HomeController> logger, IAiServiceClient aiServiceClient)
         {
             _context = context;
             _logger = logger;
+            _aiServiceClient = aiServiceClient;
         }
 
         [Authorize]
@@ -180,6 +184,59 @@ namespace FactoryDashboard.Controllers
         public IActionResult OeeReport()
         {
             return View();
+        }
+
+        [Authorize]
+        [HttpGet]
+        public async Task<IActionResult> GetQualityPrediction()
+        {
+            var latest = await _context.ProductionLogs
+                .Where(l => l.Temperature != null && l.Pressure != null)
+                .OrderByDescending(l => l.CreatedAt)
+                .FirstOrDefaultAsync();
+
+            if (latest == null)
+            {
+                return Json(new { error = "No production data with process parameters found." });
+            }
+
+            var request = new QualityPredictionRequest
+            {
+                Temperature = latest.Temperature!.Value,
+                Pressure = latest.Pressure!.Value,
+                MixingTime = latest.MixingTime ?? 30.0,
+                BatchSize = latest.BatchSize ?? 500.0,
+                RawMaterialQualityIndex = latest.RawMaterialQualityIndex ?? 80.0
+            };
+
+            var result = await _aiServiceClient.PredictQualityAsync(request);
+
+            if (result == null)
+            {
+                return Json(new { error = "AI Service is currently unavailable or returned an error." });
+            }
+
+            return Json(result);
+        }
+
+        public async Task<IActionResult> TestAi()
+        {
+            try
+            {
+                var result = await _aiServiceClient.PredictQualityAsync(new QualityPredictionRequest
+                {
+                    Temperature = 85,
+                    Pressure = 1.4,
+                    MixingTime = 30,
+                    BatchSize = 500,
+                    RawMaterialQualityIndex = 80
+                });
+                return Json(new { success = true, data = result });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, error = ex.Message, inner = ex.InnerException?.Message });
+            }
         }
 
         public IActionResult Privacy() => View();
