@@ -46,6 +46,36 @@
                 <span asp-validation-for="DefectiveUnits" class="text-danger"></span>
             </div>
 
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label asp-for="Temperature" class="form-label"></label>
+                    <input asp-for="Temperature" class="form-control" type="number" step="0.1" />
+                    <span asp-validation-for="Temperature" class="text-danger"></span>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="Pressure" class="form-label"></label>
+                    <input asp-for="Pressure" class="form-control" type="number" step="0.1" />
+                    <span asp-validation-for="Pressure" class="text-danger"></span>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="MixingTime" class="form-label"></label>
+                    <input asp-for="MixingTime" class="form-control" type="number" />
+                    <span asp-validation-for="MixingTime" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="BatchSize" class="form-label"></label>
+                    <input asp-for="BatchSize" class="form-control" type="number" />
+                    <span asp-validation-for="BatchSize" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="RawMaterialQualityIndex" class="form-label"></label>
+                    <input asp-for="RawMaterialQualityIndex" class="form-control" type="number" step="0.1" />
+                    <span asp-validation-for="RawMaterialQualityIndex" class="text-danger"></span>
+                </div>
+            </div>
+
             <div class="mb-3">
                 <label asp-for="Notes" class="form-label"></label>
                 <textarea asp-for="Notes" class="form-control" rows="3"></textarea>

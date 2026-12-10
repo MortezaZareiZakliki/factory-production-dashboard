@@ -56,4 +56,10 @@ public class ProductionLog
         3 => "Night",
         _ => "Unknown"
     };
+
+    public double? Temperature { get; set; }
+    public double? Pressure { get; set; }
+    public double? MixingTime { get; set; }
+    public double? BatchSize { get; set; }
+    public double? RawMaterialQualityIndex { get; set; }
 }

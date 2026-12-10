@@ -28,8 +28,29 @@ public class ProductionLogCreateViewModel
     [Display(Name = "Defective Units")]
     public int DefectiveUnits { get; set; }
 
+    [Range(0, 1000, ErrorMessage = "Range")]
+    [Display(Name = "Temperature")]
+    public double? Temperature { get; set; }
+
+    [Range(0, 100, ErrorMessage = "Range")]
+    [Display(Name = "Pressure")]
+    public double? Pressure { get; set; }
+
+    [Range(0, 10000, ErrorMessage = "Range")]
+    [Display(Name = "MixingTime")]
+    public double? MixingTime { get; set; }
+
+    [Range(0, 100000, ErrorMessage = "Range")]
+    [Display(Name = "BatchSize")]
+    public double? BatchSize { get; set; }
+
+    [Range(0, 100, ErrorMessage = "Range")]
+    [Display(Name = "RawMaterialQualityIndex")]
+    public double? RawMaterialQualityIndex { get; set; }
+
     [StringLength(500)]
     public string? Notes { get; set; }
 
     public List<SelectListItem> Workstations { get; set; } = new();
+    public object Id { get; internal set; }
 }

@@ -72,7 +72,11 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
+
     await FactoryDashboard.Data.SeedData.InitializeAsync(services);
+
+    var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await DbSeeder.SeedProductionLogsAsync(context);
 }
 
 // ===== Configure the HTTP request Pipeline =====

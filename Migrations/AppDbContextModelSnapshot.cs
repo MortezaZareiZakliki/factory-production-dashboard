@@ -30,6 +30,9 @@ namespace FactoryDashboard.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<double?>("BatchSize")
+                        .HasColumnType("float");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
@@ -39,15 +42,27 @@ namespace FactoryDashboard.Migrations
                     b.Property<DateTime>("LogDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<double?>("MixingTime")
+                        .HasColumnType("float");
+
                     b.Property<string>("Notes")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<double?>("Pressure")
+                        .HasColumnType("float");
+
                     b.Property<int>("ProducedUnits")
                         .HasColumnType("int");
 
+                    b.Property<double?>("RawMaterialQualityIndex")
+                        .HasColumnType("float");
+
                     b.Property<int>("Shift")
                         .HasColumnType("int");
+
+                    b.Property<double?>("Temperature")
+                        .HasColumnType("float");
 
                     b.Property<int>("WorkstationId")
                         .HasColumnType("int");

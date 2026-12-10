@@ -1,0 +1,62 @@
+﻿@model FactoryDashboard.Models.ProductionLog
+@{
+    ViewData["Title"] = "Production Log Details";
+}
+
+<h1>@Localizer["ProductionLogDetails"]</h1>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-3">@Localizer["Date"]</dt>
+            <dd class="col-sm-9">@Model.LogDate.ToLocalDateString()</dd>
+
+            <dt class="col-sm-3">@Localizer["Workstation"]</dt>
+            <dd class="col-sm-9">@Model.Workstation?.Name (@Model.Workstation?.Code)</dd>
+
+            <dt class="col-sm-3">@Localizer["Shift"]</dt>
+            <dd class="col-sm-9">@Model.ShiftName</dd>
+
+            <dt class="col-sm-3">@Localizer["ProducedUnits"]</dt>
+            <dd class="col-sm-9">@Model.ProducedUnits.ToString("N0")</dd>
+
+            <dt class="col-sm-3">@Localizer["DefectiveUnits"]</dt>
+            <dd class="col-sm-9">@Model.DefectiveUnits.ToString("N0")</dd>
+
+            <dt class="col-sm-3">@Localizer["DefectRate"]</dt>
+            <dd class="col-sm-9 text-danger fw-bold">@Model.DefectRate.ToString("F2")%</dd>
+        </dl>
+
+        <hr />
+        <h5 class="text-primary">@Localizer["ProcessParameters"]</h5>
+        <dl class="row mb-0">
+            <dt class="col-sm-3">@Localizer["Temperature"]</dt>
+            <dd class="col-sm-9">@(Model.Temperature?.ToString("F1") ?? "-")</dd>
+
+            <dt class="col-sm-3">@Localizer["Pressure"]</dt>
+            <dd class="col-sm-9">@(Model.Pressure?.ToString("F1") ?? "-")</dd>
+
+            <dt class="col-sm-3">@Localizer["MixingTime"]</dt>
+            <dd class="col-sm-9">@(Model.MixingTime?.ToString("F0") ?? "-")</dd>
+
+            <dt class="col-sm-3">@Localizer["BatchSize"]</dt>
+            <dd class="col-sm-9">@(Model.BatchSize?.ToString("N0") ?? "-")</dd>
+
+            <dt class="col-sm-3">@Localizer["RawMaterialQualityIndex"]</dt>
+            <dd class="col-sm-9">@(Model.RawMaterialQualityIndex?.ToString("F1") ?? "-")</dd>
+        </dl>
+        
+        @if (!string.IsNullOrEmpty(Model.Notes))
+        {
+            <hr />
+            <dl class="row mb-0">
+                <dt class="col-sm-3">@Localizer["Notes"]</dt>
+                <dd class="col-sm-9">@Model.Notes</dd>
+            </dl>
+        }
+    </div>
+</div>
+
+<div class="mt-3">
+    <a asp-action="Index" class="btn btn-secondary">@Localizer["BackToList"]</a>
+</div>

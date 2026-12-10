@@ -181,7 +181,7 @@
     <value>آخرین به روزرسانی</value>
   </data>
   <data name="RefreshNow" xml:space="preserve">
-    <value>به روزرسانی</value>
+    <value>به روز رسانی</value>
   </data>
   <data name="ProductionLast7Days" xml:space="preserve">
     <value>تولید (۷ روز اخیر)</value>
@@ -374,5 +374,32 @@
   </data>
   <data name="TermsOfService" xml:space="preserve">
     <value>قوانین و مقررات</value>
+  </data>
+  <data name="ProcessParameters" xml:space="preserve">
+    <value>پارامترهای فرآیندی</value>
+  </data>
+  <data name="Temperature" xml:space="preserve">
+    <value>دما</value>
+  </data>
+  <data name="Pressure" xml:space="preserve">
+    <value>فشار</value>
+  </data>
+  <data name="MixingTime" xml:space="preserve">
+    <value>زمان اختلاط</value>
+  </data>
+  <data name="BatchSize" xml:space="preserve">
+    <value>حجم بچ</value>
+  </data>
+  <data name="RawMaterialQualityIndex" xml:space="preserve">
+    <value>شاخص کیفیت مواد اولیه</value>
+  </data>
+  <data name="Select" xml:space="preserve">
+    <value>-- انتخاب کنید --</value>
+  </data>
+  <data name="EditProductionLog" xml:space="preserve">
+    <value>ویرایش لاگ تولید</value>
+  </data>
+  <data name="ProductionLogDetails" xml:space="preserve">
+    <value>جزئیات لاگ تولید</value>
   </data>
 </root>

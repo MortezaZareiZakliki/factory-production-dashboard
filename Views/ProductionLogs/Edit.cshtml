@@ -1,0 +1,101 @@
+﻿@model FactoryDashboard.ViewModels.ProductionLogCreateViewModel
+@{
+    ViewData["Title"] = "Edit Production Log";
+}
+
+<h1>@Localizer["EditProductionLog"]</h1>
+
+<div class="row">
+    <div class="col-md-8">
+        <form asp-action="Edit">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="Id" />
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="WorkstationId" class="form-label"></label>
+                    <select asp-for="WorkstationId" asp-items="Model.Workstations" class="form-select">
+                        <option value="">-- @Localizer["Select"] --</option>
+                    </select>
+                    <span asp-validation-for="WorkstationId" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="LogDate" class="form-label"></label>
+                    <input asp-for="LogDate" class="form-control" type="date" />
+                    <span asp-validation-for="LogDate" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label asp-for="Shift" class="form-label"></label>
+                    <select asp-for="Shift" class="form-select">
+                        <option value="1">@Localizer["Morning"]</option>
+                        <option value="2">@Localizer["Evening"]</option>
+                        <option value="3">@Localizer["Night"]</option>
+                    </select>
+                    <span asp-validation-for="Shift" class="text-danger"></span>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="ProducedUnits" class="form-label"></label>
+                    <input asp-for="ProducedUnits" class="form-control" type="number" />
+                    <span asp-validation-for="ProducedUnits" class="text-danger"></span>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="DefectiveUnits" class="form-label"></label>
+                    <input asp-for="DefectiveUnits" class="form-control" type="number" />
+                    <span asp-validation-for="DefectiveUnits" class="text-danger"></span>
+                </div>
+            </div>
+
+            <!-- ===== پارامترهای فرآیندی (جدید) ===== -->
+            <hr />
+            <h5 class="mb-3 text-primary">@Localizer["ProcessParameters"]</h5>
+            
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label asp-for="Temperature" class="form-label"></label>
+                    <input asp-for="Temperature" class="form-control" type="number" step="0.1" placeholder="e.g. 85.0" />
+                    <span asp-validation-for="Temperature" class="text-danger"></span>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="Pressure" class="form-label"></label>
+                    <input asp-for="Pressure" class="form-control" type="number" step="0.1" placeholder="e.g. 1.4" />
+                    <span asp-validation-for="Pressure" class="text-danger"></span>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="MixingTime" class="form-label"></label>
+                    <input asp-for="MixingTime" class="form-control" type="number" placeholder="e.g. 30" />
+                    <span asp-validation-for="MixingTime" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="BatchSize" class="form-label"></label>
+                    <input asp-for="BatchSize" class="form-control" type="number" placeholder="e.g. 500" />
+                    <span asp-validation-for="BatchSize" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="RawMaterialQualityIndex" class="form-label"></label>
+                    <input asp-for="RawMaterialQualityIndex" class="form-control" type="number" step="0.1" placeholder="e.g. 80" />
+                    <span asp-validation-for="RawMaterialQualityIndex" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Notes" class="form-label"></label>
+                <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Notes" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">@Localizer["Save"]</button>
+            <a asp-action="Index" class="btn btn-secondary">@Localizer["Cancel"]</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

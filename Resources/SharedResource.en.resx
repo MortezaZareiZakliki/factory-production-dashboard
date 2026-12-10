@@ -375,4 +375,31 @@
   <data name="TermsOfService" xml:space="preserve">
     <value>Terms of Service</value>
   </data>
+  <data name="ProcessParameters" xml:space="preserve">
+    <value>Process Parameters</value>
+  </data>
+  <data name="Temperature" xml:space="preserve">
+    <value>Temperature</value>
+  </data>
+  <data name="Pressure" xml:space="preserve">
+    <value>Pressure</value>
+  </data>
+  <data name="MixingTime" xml:space="preserve">
+    <value>Mixing Time</value>
+  </data>
+  <data name="BatchSize" xml:space="preserve">
+    <value>Batch Size</value>
+  </data>
+  <data name="RawMaterialQualityIndex" xml:space="preserve">
+    <value>Raw Material Quality</value>
+  </data>
+  <data name="Select" xml:space="preserve">
+    <value>-- Select --</value>
+  </data>
+  <data name="EditProductionLog" xml:space="preserve">
+    <value>Edit Production Log</value>
+  </data>
+  <data name="ProductionLogDetails" xml:space="preserve">
+    <value>Production Log Details</value>
+  </data>
 </root>
