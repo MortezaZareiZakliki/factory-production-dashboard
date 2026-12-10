@@ -15,7 +15,7 @@ public static class DbSeeder
         var logs = new List<ProductionLog>();
         var startDate = DateTime.Today.AddDays(-30);
 
-        for (int i = 0; i < 1000; i++)
+        for (int i = 0; i < 5000; i++)
         {
             var ws = workstations[random.Next(workstations.Count)];
             var produced = random.Next(50, 500);
@@ -24,7 +24,7 @@ public static class DbSeeder
             logs.Add(new ProductionLog
             {
                 WorkstationId = ws.Id,
-                LogDate = startDate.AddDays(random.Next(30)),
+                LogDate = i < 100 ? DateTime.Today : startDate.AddDays(random.Next(30)),
                 Shift = random.Next(1, 4), // 1, 2, 3
                 ProducedUnits = produced,
                 DefectiveUnits = defective,
