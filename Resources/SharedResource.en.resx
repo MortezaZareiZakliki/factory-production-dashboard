@@ -405,4 +405,19 @@
   <data name="AiPrediction" xml:space="preserve">
     <value>AI Prediction</value>
   </data>
+  <data name="AiQualityPrediction" xml:space="preserve">
+    <value>Ai Quality Prediction</value>
+  </data>
+  <data name="AiAnomalyDetection" xml:space="preserve">
+    <value>Ai Anomaly Detection</value>
+  </data>
+  <data name="Normal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="Warning" xml:space="preserve">
+    <value>Warning</value>
+  </data>
+  <data name="Critical" xml:space="preserve">
+    <value>Critical</value>
+  </data>
 </root>

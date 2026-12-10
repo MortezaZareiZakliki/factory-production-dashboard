@@ -179,7 +179,7 @@ $(function () {
                         <h3 class="mb-0 text-${color}">${data.predicted_defect_rate.toFixed(1)}%</h3>
                         <span class="badge bg-${color} text-uppercase">${data.status}</span>
                     </div>
-                    <small class="text-muted">Model: ${data.model_version || 'v1'}</small>
+                    <small class="text-white">Model: ${data.model_version || 'v1'}</small>
                 `);
             },
             error: function (xhr, status, error) {
@@ -189,17 +189,61 @@ $(function () {
         });
     }
 
+    // ===== Load Anomaly Detection =====
+    function loadAiAnomaly() {
+        const card = $('#ai-anomaly-card');
+
+        $.ajax({
+            url: '/Home/GetAnomalyPrediction',
+            type: 'GET',
+            dataType: 'json',
+            timeout: 10000,
+            success: function (data) {
+                if (data.error) {
+                    card.html(`<span class="text-warning small"><i class="bi bi-exclamation-triangle"></i> ${data.error}</span>`);
+                    return;
+                }
+
+                let color = 'success';
+                let icon = 'check-circle';
+                let text = 'نرمال';
+
+                if (data.severity === 'warning') {
+                    color = 'warning'; icon = 'exclamation-triangle'; text = 'هشدار';
+                } else if (data.severity === 'critical') {
+                    color = 'danger'; icon = 'x-octagon'; text = 'بحرانی';
+                }
+
+                card.html(`
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-${icon} text-${color} fs-4"></i>
+                    <div>
+                        <h4 class="mb-0 text-${color}">${text}</h4>
+                        <small class="text-white">Score: ${data.anomaly_score.toFixed(2)} | ${data.model_version}</small>
+                    </div>
+                </div>
+            `);
+            },
+            error: function () {
+                card.html(`<span class="text-danger small"><i class="bi bi-x-circle"></i> سرویس هوش مصنوعی در دسترس نیست</span>`);
+            }
+        });
+    }
+
     // ===== Initial load =====
     loadDashboard();
     loadAiQuality();
+    loadAiAnomaly();
 
     // ===== Auto-refresh every 30 seconds =====
     setInterval(loadDashboard, 30000);
     setInterval(loadAiQuality, 30000);
+    setInterval(loadAiAnomaly, 30000);
 
     // ===== Manual refresh button =====
     $('#refreshBtn').on('click', function () {
         loadDashboard();
         loadAiQuality();
+        loadAiAnomaly();
     });
 });

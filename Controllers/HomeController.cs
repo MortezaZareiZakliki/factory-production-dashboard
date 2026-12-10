@@ -219,24 +219,37 @@ namespace FactoryDashboard.Controllers
             return Json(result);
         }
 
-        public async Task<IActionResult> TestAi()
+        [Authorize]
+        [HttpGet]
+        public async Task<IActionResult> GetAnomalyPrediction()
         {
-            try
+            var latest = await _context.ProductionLogs
+                .Where(l => l.Temperature != null && l.Pressure != null)
+                .OrderByDescending(l => l.CreatedAt)
+                .FirstOrDefaultAsync();
+
+            if (latest == null)
+                return Json(new { error = "No production data with process parameters found." });
+
+            double defectRate = latest.ProducedUnits > 0
+                ? ((double)latest.DefectiveUnits / latest.ProducedUnits) * 100
+                : 0;
+
+            var request = new AnomalyPredictionRequest
             {
-                var result = await _aiServiceClient.PredictQualityAsync(new QualityPredictionRequest
-                {
-                    Temperature = 85,
-                    Pressure = 1.4,
-                    MixingTime = 30,
-                    BatchSize = 500,
-                    RawMaterialQualityIndex = 80
-                });
-                return Json(new { success = true, data = result });
-            }
-            catch (Exception ex)
-            {
-                return Json(new { success = false, error = ex.Message, inner = ex.InnerException?.Message });
-            }
+                Temperature = latest.Temperature!.Value,
+                Pressure = latest.Pressure!.Value,
+                MixingTime = latest.MixingTime ?? 30.0,
+                BatchSize = latest.BatchSize ?? 500.0,
+                DefectRate = Math.Round(defectRate, 2)
+            };
+
+            var result = await _aiServiceClient.PredictAnomalyAsync(request);
+
+            if (result == null)
+                return Json(new { error = "AI Service is currently unavailable." });
+
+            return Json(result);
         }
 
         public IActionResult Privacy() => View();
