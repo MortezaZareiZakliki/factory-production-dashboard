@@ -1,5 +1,6 @@
 using FactoryDashboard.Data;
 using FactoryDashboard.Resources;
+using FactoryDashboard.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc.Razor;
@@ -63,6 +64,15 @@ builder.Services.Configure<RequestLocalizationOptions>(options =>
     options.RequestCultureProviders.Add(new CookieRequestCultureProvider());
     options.RequestCultureProviders.Add(new AcceptLanguageHeaderRequestCultureProvider());
     options.RequestCultureProviders.Add(new QueryStringRequestCultureProvider());
+});
+
+builder.Services.AddHttpClient<IAiServiceClient, AiServiceClient>(client =>
+{
+    var baseUrl = builder.Configuration["AiService:BaseUrl"] ?? "http://localhost:8000";
+    client.BaseAddress = new Uri(baseUrl);
+
+    var timeout = int.Parse(builder.Configuration["AiService:TimeoutSeconds"] ?? "5");
+    client.Timeout = TimeSpan.FromSeconds(timeout);
 });
 
 
