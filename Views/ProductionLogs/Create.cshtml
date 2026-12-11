@@ -82,6 +82,41 @@
                 <span asp-validation-for="Notes" class="text-danger"></span>
             </div>
 
+            <div id="ai-preview-box" class="card bg-light border-info mb-4 d-none">
+                <div class="card-header bg-info text-white">
+                    <i class="bi bi-robot"></i> @Localizer["AiPreviewResult"]
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-6 border-end">
+                            <h6 class="text-muted">@Localizer["PredictedDefectRate"]</h6>
+                            <h3 id="preview-quality-rate" class="fw-bold">-</h3>
+                            <span id="preview-quality-badge" class="badge">-</span>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted">@Localizer["AnomalyStatus"]</h6>
+                            <h3 id="preview-anomaly-status" class="fw-bold">-</h3>
+                            <small id="preview-anomaly-score" class="text-muted"></small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <button type="button" id="btn-preview-ai" class="btn btn-outline-info">
+                    <i class="bi bi-stars"></i> @Localizer["PreviewWithAi"]
+                </button>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save"></i> @Localizer["Save"]
+                </button>
+                <a asp-action="Index" class="btn btn-secondary">@Localizer["Cancel"]</a>
+            </div>
+
+            <div id="ai-loading" class="text-info d-none mt-2">
+                <span class="spinner-border spinner-border-sm" role="status"></span>
+                @Localizer["AiAnalyzing"]
+            </div>
+
             <button type="submit" class="btn btn-primary">Save</button>
             <a asp-action="Index" class="btn btn-secondary">Cancel</a>
         </form>
@@ -89,5 +124,67 @@
 </div>
 
 @section Scripts {
-    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    
+    <script>
+        $(document).ready(function () {
+            $('#btn-preview-ai').on('click', function () {
+                $('#ai-loading').removeClass('d-none');
+                $('#ai-preview-box').addClass('d-none');
+                $(this).prop('disabled', true);
+
+                const data = {
+                    WorkstationId: $('#WorkstationId').val(),
+                    LogDate: $('#LogDate').val(),
+                    Shift: $('#Shift').val(),
+                    ProducedUnits: parseInt($('#ProducedUnits').val()) || 0,
+                    DefectiveUnits: parseInt($('#DefectiveUnits').val()) || 0,
+                    Temperature: parseFloat($('#Temperature').val()) || null,
+                    Pressure: parseFloat($('#Pressure').val()) || null,
+                    MixingTime: parseFloat($('#MixingTime').val()) || null,
+                    BatchSize: parseFloat($('#BatchSize').val()) || null,
+                    RawMaterialQualityIndex: parseFloat($('#RawMaterialQualityIndex').val()) || null
+                };
+
+                $.ajax({
+                    url: '/ProductionLogs/PreviewAiPrediction',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(data),
+                    success: function (res) {
+                        $('#ai-loading').addClass('d-none');
+                        $('#btn-preview-ai').prop('disabled', false);
+
+                        if (res.error) {
+                            alert(res.error);
+                            return;
+                        }
+
+                        const qRate = res.quality.predictedDefectRate.toFixed(1);
+                        $('#preview-quality-rate').text(qRate + '%');
+                        
+                        let qColor = res.quality.status === 'normal' ? 'success' : (res.quality.status === 'warning' ? 'warning' : 'danger');
+                        $('#preview-quality-badge').attr('class', `badge bg-${qColor}`).text(res.quality.status.toUpperCase());
+
+                        let aText = 'نرمال';
+                        let aColor = 'success';
+                        if (res.anomaly.severity === 'warning') { aText = 'هشدار'; aColor = 'warning'; }
+                        else if (res.anomaly.severity === 'critical') { aText = 'بحرانی'; aColor = 'danger'; }
+
+                        $('#preview-anomaly-status').text(aText).attr('class', `fw-bold text-${aColor}`);
+                        $('#preview-anomaly-score').text(`Score: ${res.anomaly.score.toFixed(2)}`);
+
+                        $('#ai-preview-box').removeClass('d-none');
+                    },
+                    error: function () {
+                        $('#ai-loading').addClass('d-none');
+                        $('#btn-preview-ai').prop('disabled', false);
+                        alert('خطا در ارتباط با سرویس هوش مصنوعی');
+                    }
+                });
+            });
+        });
+    </script>
 }

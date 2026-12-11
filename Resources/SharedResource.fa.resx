@@ -420,4 +420,19 @@
   <data name="Critical" xml:space="preserve">
     <value>بحرانی</value>
   </data>
+  <data name="AiPreviewResult" xml:space="preserve">
+    <value>نتیجه پیش بینی هوش مصنوعی</value>
+  </data>
+  <data name="PredictedDefectRate" xml:space="preserve">
+    <value>نرخ ضایعات پیش بینی شده</value>
+  </data>
+  <data name="AnomalyStatus" xml:space="preserve">
+    <value>وضعیت ناهنجاری</value>
+  </data>
+  <data name="PreviewWithAi" xml:space="preserve">
+    <value>پیش بینی با AI</value>
+  </data>
+  <data name="AiAnalyzing" xml:space="preserve">
+    <value>در حال تحلیل داده ها...</value>
+  </data>
 </root>

@@ -1,12 +1,14 @@
 ﻿using FactoryDashboard.Data;
 using FactoryDashboard.Models;
 using FactoryDashboard.Resources;
+using FactoryDashboard.Services;
 using FactoryDashboard.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
+using System.Text.Json;
 
 namespace FactoryDashboard.Controllers;
 
@@ -15,11 +17,13 @@ public class ProductionLogsController : Controller
 {
     private readonly AppDbContext _context;
     private readonly IStringLocalizer<SharedResource> _localizer;
+    private readonly IAiServiceClient _aiServiceClient;
 
-    public ProductionLogsController(AppDbContext context, IStringLocalizer<SharedResource> localizer)
+    public ProductionLogsController(AppDbContext context, IStringLocalizer<SharedResource> localizer, IAiServiceClient aiServiceClient)
     {
         _context = context;
         _localizer = localizer;
+        _aiServiceClient = aiServiceClient;
     }
 
     // GET: /ProductionLogs?workstationId=1&fromDate=...&toDate=...
@@ -241,5 +245,60 @@ public class ProductionLogsController : Controller
                 Text = $"{w.Name} ({w.Code})"
             })
             .ToList();
+    }
+
+    [HttpPost]
+    [Authorize]
+    public async Task<IActionResult> PreviewAiPrediction([FromBody] ProductionLogCreateViewModel vm)
+    {
+        double defectRate = vm.ProducedUnits > 0
+            ? ((double)vm.DefectiveUnits / vm.ProducedUnits) * 100
+            : 0;
+
+        var qualityRequest = new QualityPredictionRequest
+        {
+            Temperature = vm.Temperature ?? 85.0,
+            Pressure = vm.Pressure ?? 1.4,
+            MixingTime = vm.MixingTime ?? 30.0,
+            BatchSize = vm.BatchSize ?? 500.0,
+            RawMaterialQualityIndex = vm.RawMaterialQualityIndex ?? 80.0
+        };
+
+        var anomalyRequest = new AnomalyPredictionRequest
+        {
+            Temperature = vm.Temperature ?? 85.0,
+            Pressure = vm.Pressure ?? 1.4,
+            MixingTime = vm.MixingTime ?? 30.0,
+            BatchSize = vm.BatchSize ?? 500.0,
+            DefectRate = Math.Round(defectRate, 2)
+        };
+
+        var qualityTask = _aiServiceClient.PredictQualityAsync(qualityRequest);
+        var anomalyTask = _aiServiceClient.PredictAnomalyAsync(anomalyRequest);
+
+        await Task.WhenAll(qualityTask, anomalyTask);
+
+        var qualityResult = await qualityTask;
+        var anomalyResult = await anomalyTask;
+
+        if (qualityResult == null || anomalyResult == null)
+        {
+            return Json(new { error = "AI Service is unavailable. You can still save the log manually." });
+        }
+
+        return Json(new
+        {
+            quality = new
+            {
+                predictedDefectRate = qualityResult.PredictedDefectRate,
+                status = qualityResult.Status
+            },
+            anomaly = new
+            {
+                isAnomaly = anomalyResult.IsAnomaly,
+                severity = anomalyResult.Severity,
+                score = anomalyResult.AnomalyScore
+            }
+        });
     }
 }
